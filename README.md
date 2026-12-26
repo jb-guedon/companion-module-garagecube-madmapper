@@ -38,6 +38,10 @@ What differs between the versions is in one place, `src/dialects.ts`: one `Diale
 | `src/main.ts`                                                  | Instance: OSC sending, OSC Query polling, version detection, feedback listener                                |
 | `src/upgrades.ts`                                              | Upgrade scripts: none yet                                                                                     |
 
+## Example
+
+[`examples/companion-panel`](examples/companion-panel) holds a ready-made set of button pages for a 15-key Stream Deck, with a short guide in French.
+
 ## Credits
 
 The 6.2 cue layout, banks by name, separate conductor banks ([#2](https://github.com/jb-guedon/companion-module-garagecube-madmapper6/pull/2)) and surfaces inside groups ([#3](https://github.com/jb-guedon/companion-module-garagecube-madmapper6/pull/3)) are ideas of [askz](https://github.com/askz).

@@ -176,15 +176,11 @@ export function columnSegment(column: unknown, prefix = 'col'): string {
 
 export const DEFAULT_BANK = 'Bank-1'
 
-/**
- * Bank chosen in an action or a feedback: one of the `known` names, or a typed one.
- * A bare number is "Bank-N", as in the buttons made before banks had names.
- */
+/** Bank chosen in an action or a feedback: one of the `known` names, or a typed one */
 export function bankName(value: unknown, known: string[] = []): string {
 	const name = cleanName(value)
 	if (!name) return known[0] ?? DEFAULT_BANK
-	const match = known.find((k) => k === name) ?? known.find((k) => oscKey(k) === oscKey(name))
-	return match ?? (/^\d+$/.test(name) ? `Bank-${parseInt(name, 10)}` : name)
+	return known.find((k) => k === name) ?? known.find((k) => oscKey(k) === oscKey(name)) ?? name
 }
 
 /**

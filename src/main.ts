@@ -53,8 +53,6 @@ export { UpgradeScripts }
 const STRUCTURE_POLL_EVERY = 10
 /** Time (ms) MadMapper may take to show in OSC Query a value it was just sent */
 const MADMAPPER_DELAY = 250
-/** Used until MadMapper has told its version, in connections made with the former MadMapper 5 / 6 modules */
-const FALLBACK_VERSION: MadMapperVersion = '6.1'
 
 /** An answer from MadMapper, even "no such address", as opposed to a timeout or a refused connection */
 const answered = (result: PromiseSettledResult<unknown>): boolean =>
@@ -100,7 +98,7 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> implement
 
 	/** Addresses and features of the MadMapper version chosen in the settings */
 	get dialect(): Dialect {
-		return DIALECTS[this.config.madmapperVersion || FALLBACK_VERSION]
+		return DIALECTS[this.config.madmapperVersion]
 	}
 
 	async init(config: ModuleConfig): Promise<void> {
@@ -234,7 +232,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> implement
 		if (withStructure) {
 			const found = await this.detectVersion()
 			if (session !== this.session) return
-			if (found && !this.config.madmapperVersion) this.adoptVersion(found.version)
 			this.otherVersion = found && found.version !== this.dialect.version ? found.version : undefined
 			this.allBanks = found && !this.otherVersion ? found.banks : []
 			const announced = await this.readOscPort()
@@ -331,18 +328,6 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> implement
 			return typeof info.OSC_PORT === 'number' && info.OSC_PORT > 0 ? info.OSC_PORT : undefined
 		} catch {
 			return undefined
-		}
-	}
-
-	/** A connection made with the former MadMapper 5 or MadMapper 6 module has no version yet: keep the one found */
-	private adoptVersion(version: MadMapperVersion): void {
-		const { dialect: before } = this
-		this.config = { ...this.config, madmapperVersion: version }
-		this.saveConfig(this.config)
-		this.log('info', `${this.dialect.product} found: saved as the version of this connection`)
-		if (this.dialect !== before) {
-			this.forgetProject()
-			this.updateDefinitions()
 		}
 	}
 
@@ -541,11 +526,11 @@ export default class ModuleInstance extends InstanceBase<ModuleSchema> implement
 	}
 
 	sendTrigger(path: string): void {
-		this.sendOsc(path, this.config.triggerArg === 'one' ? [{ type: 'i', value: 1 }] : [])
+		this.sendOsc(path, [])
 	}
 
 	sendBool(path: string, value: boolean): void {
-		this.sendOsc(path, [boolArg(value, this.config.boolType)])
+		this.sendOsc(path, [boolArg(value)])
 		this.setLocal(path, value)
 	}
 

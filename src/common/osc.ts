@@ -143,10 +143,10 @@ export function argsToValue(args: unknown[]): JsonValue | undefined {
  * Parse the free-text argument list of the "Custom OSC message" action.
  *   f:0.5  -> float      i:3 -> integer     s:hello -> string
  *   "two words"          -> string (quotes allow spaces)
- *   true / false         -> boolean (encoded according to the module config)
+ *   true / false         -> boolean (sent as the integer 1 or 0, as MadMapper expects)
  *   1.5 -> float, 3 -> integer, anything else -> string
  */
-export function parseArgString(input: string, boolType: 'int' | 'float'): OSCMetaArgument[] {
+export function parseArgString(input: string): OSCMetaArgument[] {
 	const args: OSCMetaArgument[] = []
 	const re = /([ifsb]:)?"([^"]*)"|(\S+)/g
 	let match: RegExpExecArray | null
@@ -154,7 +154,7 @@ export function parseArgString(input: string, boolType: 'int' | 'float'): OSCMet
 		if (match[2] !== undefined) {
 			const prefix = match[1]
 			if (prefix === 'i:' || prefix === 'f:' || prefix === 'b:') {
-				args.push(typedArg(prefix[0], match[2], boolType))
+				args.push(typedArg(prefix[0], match[2]))
 			} else {
 				args.push({ type: 's', value: match[2] })
 			}
@@ -163,11 +163,11 @@ export function parseArgString(input: string, boolType: 'int' | 'float'): OSCMet
 		const token = match[3]
 		const typed = /^([ifsb]):(.*)$/s.exec(token)
 		if (typed) {
-			args.push(typedArg(typed[1], typed[2], boolType))
+			args.push(typedArg(typed[1], typed[2]))
 			continue
 		}
 		if (/^(true|false)$/i.test(token)) {
-			args.push(boolArg(token.toLowerCase() === 'true', boolType))
+			args.push(boolArg(token.toLowerCase() === 'true'))
 		} else if (/^[-+]?\d+$/.test(token)) {
 			args.push({ type: 'i', value: parseInt(token, 10) })
 		} else if (/^[-+]?(\d+\.\d*|\.\d+|\d+(\.\d*)?e[-+]?\d+)$/i.test(token)) {
@@ -179,21 +179,21 @@ export function parseArgString(input: string, boolType: 'int' | 'float'): OSCMet
 	return args
 }
 
-function typedArg(type: string, raw: string, boolType: 'int' | 'float'): OSCMetaArgument {
+function typedArg(type: string, raw: string): OSCMetaArgument {
 	switch (type) {
 		case 'i':
 			return { type: 'i', value: Math.round(Number(raw)) || 0 }
 		case 'f':
 			return { type: 'f', value: Number(raw) || 0 }
 		case 'b':
-			return boolArg(/^(1|true|on|yes)$/i.test(raw.trim()), boolType)
+			return boolArg(/^(1|true|on|yes)$/i.test(raw.trim()))
 		default:
 			return { type: 's', value: raw }
 	}
 }
 
-export function boolArg(value: boolean, boolType: 'int' | 'float'): OSCMetaArgument {
-	return boolType === 'float' ? { type: 'f', value: value ? 1 : 0 } : { type: 'i', value: value ? 1 : 0 }
+export function boolArg(value: boolean): OSCMetaArgument {
+	return { type: 'i', value: value ? 1 : 0 }
 }
 
 /** Interpret any state value as a boolean */

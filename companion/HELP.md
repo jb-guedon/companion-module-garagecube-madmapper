@@ -22,10 +22,6 @@ The versions do not have the same features, so buttons that use something only t
 - **Banks are identified by name**, and names may differ: `Bank-1` in 5 and 6.1, often `Grid-1` in 6.2. A 6.1 project opened in 6.2 keeps `Bank-1`, and its conductor becomes `Bank-1_Conductor`: conductor buttons made for `Bank-1` follow.
 - _Cues: navigate_ has different commands in 5 and in 6.
 
-#### Coming from the "MadMapper 5" or "MadMapper 6" module
-
-This module replaces both. The version is read from MadMapper at the first connection, then saved: start MadMapper before you check your buttons. Bank numbers become bank names (`3` becomes `Bank-3`).
-
 #### Options
 
 - **Edition**: _Light_ (the default) keeps a reduced set of actions and feedbacks (master level and colour, movie playback / position / audio level, surfaces, fixtures, cues, banks, scenes, columns or tasks, stop all, auto play, conductor transport / loop / markers, timeline editor transport, fullscreen, preview text, custom OSC). _Full_ offers everything. Buttons that use something outside the light set stop working when you switch from Full to Light; they work again when you switch back.
@@ -82,4 +78,4 @@ Master, conductor transport (6), the cue grid of the first bank (cues by positio
 
 ### Credits
 
-The MadMapper 6.2 cue addresses, banks by name with their migration, and surfaces inside groups come from the work of [askz](https://github.com/askz), who proposed them for the former MadMapper 6 module.
+The MadMapper 6.2 cue addresses, banks by name and surfaces inside groups come from the work of [askz](https://github.com/askz).

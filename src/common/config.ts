@@ -3,11 +3,8 @@ import type { MadMapperVersion } from './dialect.js'
 import type { Edition } from './edition.js'
 
 export type ModuleConfig = {
-	/**
-	 * MadMapper version: decides the addresses, actions, feedbacks, variables and presets.
-	 * Empty in connections made with the former MadMapper 5 / MadMapper 6 modules, until the version is detected.
-	 */
-	madmapperVersion: MadMapperVersion | ''
+	/** MadMapper version: decides the addresses, actions, feedbacks, variables and presets */
+	madmapperVersion: MadMapperVersion
 	/** "light" shows a reduced set of actions and feedbacks, "full" all of them */
 	edition: Edition
 
@@ -17,10 +14,6 @@ export type ModuleConfig = {
 	host: string
 	/** UDP port MadMapper listens on for OSC (Preferences > OSC / MIDI) */
 	port: number
-	/** How boolean values (play, freeze, enabled…) are encoded on the wire */
-	boolType: 'int' | 'float'
-	/** What to send with trigger-only addresses (restart, tap, next…) */
-	triggerArg: 'none' | 'one'
 	/** Poll MadMapper's OSC Query server to get live state (feedbacks / variables) */
 	oscQueryEnabled: boolean
 	/** TCP port of MadMapper's OSC Query (HTTP) server */
@@ -38,30 +31,25 @@ export const VERSIONS: { id: MadMapperVersion; label: string }[] = [
 ]
 
 export const DEFAULT_CONFIG: ModuleConfig = {
-	madmapperVersion: '',
+	madmapperVersion: '6.2',
 	edition: 'light',
 	bonjourHost: '',
 	host: '127.0.0.1',
 	port: 8010,
-	boolType: 'int',
-	triggerArg: 'none',
 	oscQueryEnabled: true,
 	oscQueryPort: 8010,
 	pollInterval: 500,
 	feedbackPort: 0,
 }
 
-/** Fill in any missing field (older saved configs, hand-edited configs…) */
+/** Fill in any missing field (hand-edited configs…) */
 export function normalizeConfig(config: Partial<ModuleConfig> | undefined): ModuleConfig {
 	const c = { ...DEFAULT_CONFIG, ...(config ?? {}) }
 	c.port = clampInt(c.port, 1, 65535, DEFAULT_CONFIG.port)
 	c.oscQueryPort = clampInt(c.oscQueryPort, 1, 65535, DEFAULT_CONFIG.oscQueryPort)
 	c.pollInterval = clampInt(c.pollInterval, 100, 60000, DEFAULT_CONFIG.pollInterval)
 	c.feedbackPort = clampInt(c.feedbackPort, 0, 65535, 0)
-	// no longer offered in the settings: a value saved by an older version must not linger
-	c.boolType = DEFAULT_CONFIG.boolType
-	c.triggerArg = DEFAULT_CONFIG.triggerArg
-	c.madmapperVersion = VERSIONS.find((v) => v.id === String(c.madmapperVersion))?.id ?? ''
+	c.madmapperVersion = VERSIONS.find((v) => v.id === String(c.madmapperVersion))?.id ?? DEFAULT_CONFIG.madmapperVersion
 	c.edition = c.edition === 'full' ? 'full' : 'light'
 	c.host = String(c.host ?? '').trim() || DEFAULT_CONFIG.host
 	c.bonjourHost = typeof c.bonjourHost === 'string' ? c.bonjourHost.trim() : ''
@@ -99,7 +87,7 @@ const VERSION_FIELD: SomeCompanionConfigField = {
 	description:
 		'Actions, feedbacks, variables and presets follow this choice. Buttons that use something only another version has stop working when you change it.',
 	width: 12,
-	default: '6.2',
+	default: DEFAULT_CONFIG.madmapperVersion,
 	choices: VERSIONS,
 }
 

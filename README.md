@@ -1,6 +1,6 @@
 # companion-module-garagecube-madmapper
 
-[Bitfocus Companion](https://bitfocus.io/companion) module for [MadMapper](https://madmapper.com) 5, 6.1 and 6.2 (GarageCube). It replaces the former `garagecube-madmapper5` and `garagecube-madmapper6` modules.
+[Bitfocus Companion](https://bitfocus.io/companion) module for [MadMapper](https://madmapper.com) 5, 6.1 and 6.2 (GarageCube).
 
 - The **MadMapper version** is chosen in the connection settings. Actions, feedbacks, variables and presets are rebuilt for that version.
 - Commands are sent over OSC, using MadMapper's predefined addresses.
@@ -36,12 +36,8 @@ What differs between the versions is in one place, `src/dialects.ts`: one `Diale
 | `src/structure.ts`                                             | Which branches are read, and what is learnt from the project (media, surfaces, fixtures, banks, cues, tasks…) |
 | `src/cues.ts`                                                  | Which cue is playing: reported by MadMapper, else the last one started from Companion                         |
 | `src/main.ts`                                                  | Instance: OSC sending, OSC Query polling, version detection, feedback listener                                |
-| `src/upgrades.ts`, `src/legacy/`                               | Migration of buttons, including those of the two former modules                                               |
-
-### Migration from the former modules
-
-Both modules had two upgrade scripts, so a connection arrives here with the third one still to run: it turns bank numbers into names. Companion upgrades the configuration without telling which module it comes from, so the version is not guessed: the module looks at where MadMapper keeps its cues (`/cues`, `/timelines` or `/show`) and saves the answer.
+| `src/upgrades.ts`                                              | Upgrade scripts: none yet                                                                                     |
 
 ## Credits
 
-The 6.2 cue layout, banks by name and their migration, separate conductor banks ([#2](https://github.com/jb-guedon/companion-module-garagecube-madmapper6/pull/2)) and surfaces inside groups ([#3](https://github.com/jb-guedon/companion-module-garagecube-madmapper6/pull/3)) are ideas of [askz](https://github.com/askz), first written for the MadMapper 6 module.
+The 6.2 cue layout, banks by name, separate conductor banks ([#2](https://github.com/jb-guedon/companion-module-garagecube-madmapper6/pull/2)) and surfaces inside groups ([#3](https://github.com/jb-guedon/companion-module-garagecube-madmapper6/pull/3)) are ideas of [askz](https://github.com/askz).

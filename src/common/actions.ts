@@ -1275,7 +1275,7 @@ export function commonActions(self: MadMapperHost): CompanionActionDefinitions<C
 			callback: (action) => {
 				const path = cleanPath(action.options.path)
 				if (!path) return
-				const args = parseArgString(toText(action.options.args), self.config.boolType)
+				const args = parseArgString(toText(action.options.args))
 				self.sendOsc(path, args)
 				if (args.length === 1 && args[0].type !== 'b') self.setLocal(path, args[0].value)
 			},
